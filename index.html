@@ -1,0 +1,1935 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sky High Plus 7 | אפליקציית לימוד אנגלית לכיתה ז'</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            hebrew: ['Heebo', 'sans-serif'],
+            english: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Heebo', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .en-text {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+    /* 3D Flashcard Flip */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.25s ease-out forwards;
+    }
+    .vocab-highlight {
+      background: linear-gradient(180deg, rgba(255,255,255,0) 55%, #fde047 55%);
+      color: #1e1b4b;
+      font-weight: 700;
+      padding: 0 3px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .vocab-highlight:hover, .vocab-highlight.active-word {
+      background: #4f46e5;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-indigo-200">
+
+  <!-- Top Gamification & Navigation Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center font-extrabold text-lg shadow-md">
+            SH+
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="font-extrabold text-base sm:text-lg text-slate-900 leading-tight">Sky High Plus <span class="text-indigo-600">7</span></h1>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">כיתה ז'</span>
+            </div>
+            <p class="text-xs text-slate-500 hidden sm:block">מסלול אינטראקטיבי ללימוד אוצר מילים והבנת הנקרא</p>
+          </div>
+        </div>
+
+        <!-- Gamification Stats -->
+        <div class="flex items-center gap-2 sm:gap-4">
+          <!-- Streak -->
+          <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl" title="רצף הצלחות נוכחי">
+            <span class="text-lg">🔥</span>
+            <div class="leading-none">
+              <span id="stat-streak" class="font-extrabold text-amber-700 text-sm sm:text-base">0</span>
+              <span class="text-[11px] text-amber-600 block font-medium">רצף</span>
+            </div>
+          </div>
+
+          <!-- XP -->
+          <div class="flex items-center gap-1.5 bg-indigo-50 border border-indigo-200 px-3 py-1.5 rounded-xl" title="נקודות ניסיון שצברת">
+            <span class="text-lg">⚡</span>
+            <div class="leading-none">
+              <span id="stat-xp" class="font-extrabold text-indigo-700 text-sm sm:text-base">0</span>
+              <span class="text-[11px] text-indigo-600 block font-medium">XP</span>
+            </div>
+          </div>
+
+          <!-- Custom Words Modal Button -->
+          <button onclick="openCustomWordsModal()" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition" title="הוספת מילים מהספר">
+            <span>➕</span>
+            <span class="hidden md:inline">הוסף מילים מהספר</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Unit Selector & Overall Progress Bar -->
+      <div class="mt-3 pt-3 border-t border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <!-- Unit Tabs -->
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0" id="unit-selector">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Unit Progress -->
+        <div class="flex items-center gap-3 min-w-[220px]">
+          <div class="flex-1">
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span class="text-slate-600">התקדמות ביחידה</span>
+              <span id="unit-progress-text" class="text-indigo-600">0%</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div id="unit-progress-bar" class="h-full bg-gradient-to-l from-indigo-600 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4-Stage Navigation Stepper -->
+    <nav class="bg-slate-100/80 border-t border-slate-200">
+      <div class="max-w-6xl mx-auto px-2 sm:px-6 py-2 grid grid-cols-4 gap-1.5 sm:gap-3" id="stage-nav">
+        <button onclick="switchStage(1)" id="nav-stage-1" class="stage-tab flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition">
+          <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold stage-badge">1</span>
+          <span class="truncate">אוצר מילים</span>
+        </button>
+        <button onclick="switchStage(2)" id="nav-stage-2" class="stage-tab flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition">
+          <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold stage-badge">2</span>
+          <span class="truncate">השלמת משפטים</span>
+        </button>
+        <button onclick="switchStage(3)" id="nav-stage-3" class="stage-tab flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition">
+          <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold stage-badge">3</span>
+          <span class="truncate">סיפורים קצרים</span>
+        </button>
+        <button onclick="switchStage(4)" id="nav-stage-4" class="stage-tab flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition">
+          <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold stage-badge">4</span>
+          <span class="truncate">בחינה מסכמת</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Toast / Encouragement Banner -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-full max-w-md px-4"></div>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-6">
+
+    <!-- ==================== STAGE 1: VOCABULARY BUILDER ==================== -->
+    <section id="stage-1" class="stage-view space-y-6 animate-pop">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">שלב 1 מתוך 4</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5">היכרות ושינון אוצר מילים</h2>
+          <p class="text-sm text-slate-600 mt-0.5">הפוך את הכרטיסייה, האזן להגייה באנגלית, וסמן אילו מילים כבר למדת ואילו דורשות חזרה.</p>
+        </div>
+        <!-- Sub-mode toggle: Flashcards vs Matching Game -->
+        <div class="flex bg-slate-100 p-1 rounded-xl self-start sm:self-center shrink-0">
+          <button onclick="setStage1Mode('flashcards')" id="s1-btn-flashcards" class="px-3.5 py-2 rounded-lg text-sm font-bold bg-white text-indigo-700 shadow-sm transition">
+            🗂️ כרטיסיות לימוד
+          </button>
+          <button onclick="setStage1Mode('matching')" id="s1-btn-matching" class="px-3.5 py-2 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition">
+            ⚡ משחק התאמה
+          </button>
+        </div>
+      </div>
+
+      <!-- Sub-view A: Flashcards -->
+      <div id="s1-flashcards-view" class="space-y-5">
+        <!-- Filter & Counter Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white px-4 py-3 rounded-xl border border-slate-200">
+          <div class="flex items-center gap-2">
+            <button onclick="setFlashcardFilter('all')" id="filter-all" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white transition">
+              כל המילים (<span id="count-all">0</span>)
+            </button>
+            <button onclick="setFlashcardFilter('review')" id="filter-review" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">
+              צריך חזרה (<span id="count-review">0</span>)
+            </button>
+            <button onclick="setFlashcardFilter('learned')" id="filter-learned" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition">
+              למדתי (<span id="count-learned">0</span>)
+            </button>
+          </div>
+          <div class="text-sm font-bold text-slate-500">
+            כרטיסייה <span id="fc-index" class="text-slate-900">1</span> מתוך <span id="fc-total">0</span>
+          </div>
+        </div>
+
+        <!-- 3D Flip Card Container -->
+        <div id="flashcard-wrapper" class="max-w-xl mx-auto">
+          <div class="perspective-1000 h-80 sm:h-88 cursor-pointer select-none" onclick="flipFlashcard()">
+            <div id="flashcard-inner" class="relative w-full h-full transform-style-3d">
+              
+              <!-- Front of Card (English) -->
+              <div class="absolute inset-0 backface-hidden bg-white rounded-3xl border-2 border-slate-200 shadow-lg p-6 sm:p-8 flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                  <span id="fc-status-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">מילה חדשה</span>
+                  <button onclick="event.stopPropagation(); speakCurrentCardWord()" class="w-11 h-11 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-600 flex items-center justify-center text-xl shadow-sm transition active:scale-95" title="האזן להגייה">
+                    🔊
+                  </button>
+                </div>
+
+                <div class="text-center my-auto space-y-3">
+                  <div id="fc-pos" class="text-xs font-bold uppercase tracking-widest text-slate-400 en-text">noun</div>
+                  <h3 id="fc-word" class="text-4xl sm:text-5xl font-extrabold text-slate-900 en-text tracking-tight">adventure</h3>
+                  <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-sm font-medium">
+                    <span>🗣️ איך הוגים:</span>
+                    <span id="fc-phonetic" class="font-bold text-indigo-700">אַדְוֶונְצֶ'ר</span>
+                  </div>
+                </div>
+
+                <div class="text-center text-xs text-slate-400 font-medium">
+                  לחץ על הכרטיסייה כדי לראות תרגום ומשפט דוגמה ↻
+                </div>
+              </div>
+
+              <!-- Back of Card (Hebrew + Example) -->
+              <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-indigo-600 to-violet-700 text-white rounded-3xl shadow-xl p-6 sm:p-8 flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-white/15 text-white">תרגום והקשר</span>
+                  <button onclick="event.stopPropagation(); speakCurrentCardExample()" class="px-3 py-1.5 rounded-full bg-white/20 hover:bg-white/30 text-white text-xs font-bold flex items-center gap-1.5 transition">
+                    <span>🔊 הקרא משפט</span>
+                  </button>
+                </div>
+
+                <div class="text-center my-auto space-y-4">
+                  <h3 id="fc-hebrew" class="text-3xl sm:text-4xl font-extrabold">הרפתקה</h3>
+                  <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-white/15">
+                    <p class="text-xs text-indigo-200 mb-1 font-semibold">דוגמה במשפט:</p>
+                    <p id="fc-example" class="text-base sm:text-lg font-semibold en-text leading-relaxed">
+                      Climbing the mountain was an exciting adventure.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="text-center text-xs text-indigo-200">
+                  לחץ שוב לחזרה לאנגלית ↺
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Flashcard Controls -->
+          <div class="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <button onclick="prevFlashcard()" class="py-3 px-4 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 font-bold text-slate-700 text-sm transition flex items-center justify-center gap-1">
+              <span>➡️</span> הקודם
+            </button>
+            <button onclick="markFlashcard('review')" class="py-3 px-4 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-sm transition flex items-center justify-center gap-1.5">
+              <span>🔄</span> צריך חזרה
+            </button>
+            <button onclick="markFlashcard('learned')" class="py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-1.5">
+              <span>✅</span> למדתי!
+            </button>
+            <button onclick="nextFlashcard()" class="py-3 px-4 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 font-bold text-slate-700 text-sm transition flex items-center justify-center gap-1">
+              הבא <span>⬅️</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mini Word List Drawer -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200">
+          <h3 class="font-bold text-slate-800 mb-3 flex items-center justify-between">
+            <span>📋 כל מילות היחידה ברשימה מהירה</span>
+            <span class="text-xs text-slate-500 font-normal">לחץ על רמקול לשמיעה</span>
+          </h3>
+          <div id="quick-vocab-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-view B: Matching Game -->
+      <div id="s1-matching-view" class="hidden space-y-5">
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-100">
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-900">⚡ מיני-משחק: התאמת מילים מהירה</h3>
+              <p class="text-sm text-slate-500">בחר מילה באנגלית ולאחר מכן את התרגום הנכון שלה בעברית.</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="bg-slate-100 px-3 py-1.5 rounded-xl text-sm font-bold text-slate-700">
+                הותאמו: <span id="match-score" class="text-emerald-600">0</span>/6
+              </div>
+              <button onclick="initMatchingGame()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition">
+                🔄 סבב חדש
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 sm:gap-8 max-w-2xl mx-auto">
+            <!-- English Column -->
+            <div id="match-en-col" class="space-y-2.5"></div>
+            <!-- Hebrew Column -->
+            <div id="match-he-col" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Next Stage CTA -->
+      <div class="flex justify-end">
+        <button onclick="switchStage(2)" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-md transition flex items-center gap-2">
+          <span>המשך לשלב 2: השלמת משפטים</span>
+          <span>⬅️</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 2: FILL-IN-THE-BLANKS ==================== -->
+    <section id="stage-2" class="stage-view hidden space-y-6 animate-pop">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">שלב 2 מתוך 4</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5">השלמת משפטים בהקשר</h2>
+          <p class="text-sm text-slate-600 mt-0.5">השלם את המילה החסרה בכל משפט. ניתן לבחור ממחסן המילים או לעבור למצב הקלדה!</p>
+        </div>
+        <!-- Mode Toggle: Word Bank vs Typing -->
+        <div class="flex bg-slate-100 p-1 rounded-xl self-start sm:self-center shrink-0">
+          <button onclick="setFillMode('bank')" id="s2-btn-bank" class="px-3.5 py-2 rounded-lg text-sm font-bold bg-white text-indigo-700 shadow-sm transition">
+            🧩 מחסן מילים
+          </button>
+          <button onclick="setFillMode('type')" id="s2-btn-type" class="px-3.5 py-2 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition">
+            ⌨️ הקלדה חופשית
+          </button>
+        </div>
+      </div>
+
+      <!-- Word Bank Sticky Box -->
+      <div id="word-bank-container" class="bg-indigo-50/80 border border-indigo-200 rounded-2xl p-4">
+        <div class="text-xs font-bold text-indigo-800 mb-2.5 flex items-center justify-between">
+          <span>📦 מחסן מילים (לחץ על מילה כדי לשבץ אותה במשפט הפעיל):</span>
+          <span class="text-indigo-600 font-normal">לחץ על המשפט שברצונך למלא</span>
+        </div>
+        <div id="word-bank-list" class="flex flex-wrap gap-2 en-text">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Sentences List -->
+      <div id="fill-sentences-container" class="space-y-4">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <button onclick="checkAllFillBlanks()" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shadow-md transition">
+          ✅ בדוק את כל התשובות
+        </button>
+        <button onclick="switchStage(3)" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-md transition flex items-center gap-2">
+          <span>המשך לשלב 3: סיפורים קצרים</span>
+          <span>⬅️</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 3: INTERACTIVE READING ==================== -->
+    <section id="stage-3" class="stage-view hidden space-y-6 animate-pop">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-violet-700 bg-violet-50 px-2.5 py-1 rounded-lg">שלב 3 מתוך 4</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5">הבנת הנקרא – סיפורים קצרים</h2>
+          <p class="text-sm text-slate-600 mt-0.5">קרא את הסיפורים. המילים שלמדת מודגשות בצהוב – <strong class="text-indigo-700">לחץ על כל מילה מודגשת</strong> לתרגום והגייה!</p>
+        </div>
+        <!-- Story Tabs -->
+        <div id="story-selector" class="flex gap-2 shrink-0">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Active Story Card -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <!-- Story Header & Audio Controls -->
+        <div class="bg-gradient-to-l from-slate-900 to-indigo-950 text-white p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2 text-xs font-bold text-indigo-300 uppercase tracking-wider mb-1">
+              <span id="story-genre-badge">TECH & MYSTERY</span>
+              <span>•</span>
+              <span id="story-word-count">150 words</span>
+            </div>
+            <h3 id="story-title" class="text-2xl sm:text-3xl font-extrabold en-text">The Midnight Drone Mystery</h3>
+          </div>
+
+          <div class="flex items-center gap-2 self-start sm:self-center">
+            <button onclick="playFullStory()" class="px-4 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-sm flex items-center gap-2 shadow transition">
+              <span>🔊</span>
+              <span>האזן לסיפור</span>
+            </button>
+            <button onclick="stopSpeech()" class="px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm transition" title="עצור הקראה">
+              ⏹️
+            </button>
+          </div>
+        </div>
+
+        <!-- Story Body (LTR English with clickable highlights) -->
+        <div class="p-6 sm:p-8 relative">
+          <div id="story-content" class="en-text text-lg sm:text-xl leading-loose text-slate-800 space-y-4 select-text">
+            <!-- Story paragraphs rendered dynamically -->
+          </div>
+
+          <!-- Interactive Word Tooltip Popover -->
+          <div id="word-tooltip" class="hidden fixed z-50 bg-slate-900 text-white rounded-2xl p-4 shadow-2xl border border-slate-700 w-64 animate-pop">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-2 mb-2">
+              <span id="tt-word" class="font-extrabold text-lg text-amber-300 en-text">device</span>
+              <button id="tt-speak-btn" class="w-8 h-8 rounded-full bg-indigo-600 hover:bg-indigo-500 flex items-center justify-center text-sm">
+                🔊
+              </button>
+            </div>
+            <div class="space-y-1 text-right">
+              <div class="text-xs text-slate-400">תרגום לעברית:</div>
+              <div id="tt-hebrew" class="text-lg font-extrabold text-white">מכשיר / התקן</div>
+              <div class="text-xs text-indigo-300 pt-1">הגייה: <span id="tt-phonetic" class="font-bold">דִיבַיְיס</span></div>
+            </div>
+            <button onclick="hideWordTooltip()" class="mt-3 w-full py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">סגור</button>
+          </div>
+        </div>
+
+        <!-- Story Footer Action -->
+        <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <button onclick="markStoryRead()" id="mark-story-btn" class="px-4 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-sm transition">
+            ✅ סיימתי לקרוא סיפור זה (+20 XP)
+          </button>
+          <button onclick="switchStage(4)" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow transition flex items-center gap-2">
+            <span>המשך לשלב 4: בחינת הבנה</span>
+            <span>⬅️</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 4: COMPREHENSION & ASSESSMENT ==================== -->
+    <section id="stage-4" class="stage-view hidden space-y-8 animate-pop">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-rose-700 bg-rose-50 px-2.5 py-1 rounded-lg">שלב 4 מתוך 4</span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5">בחינת הבנה ותרגול משולב</h2>
+        <p class="text-sm text-slate-600 mt-0.5">השאלון מבוסס על הסיפורים שקראת ואוצר המילים של היחידה. ענה על השאלות האמריקאיות ולאחר מכן תרגל כתיבה בשאלות הפתוחות.</p>
+      </div>
+
+      <!-- Part A: Multiple Choice -->
+      <div class="space-y-4">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center text-sm">א'</span>
+          <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">חלק א': שאלות אמריקאיות (Multiple Choice)</h3>
+        </div>
+        <div id="mcq-container" class="space-y-4">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Part B: Open-Ended Questions -->
+      <div class="space-y-4 pt-4 border-t border-slate-200">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-violet-600 text-white font-extrabold flex items-center justify-center text-sm">ב'</span>
+          <div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">חלק ב': שאלות פתוחות (Open-Ended Questions)</h3>
+            <p class="text-xs text-slate-500">כתוב משפט קצר ומלא באנגלית. לחץ על "בדיקה" כדי לקבל משוב אוטומטי ותשובת מודל.</p>
+          </div>
+        </div>
+        <div id="open-questions-container" class="space-y-5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Unit Completion Celebration Card -->
+      <div class="bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-700 rounded-3xl p-6 sm:p-8 text-white text-center shadow-lg">
+        <div class="text-4xl mb-2">🏆</div>
+        <h3 class="text-2xl font-extrabold">סיימת את כל שלבי היחידה?</h3>
+        <p class="text-indigo-100 text-sm max-w-md mx-auto mt-1 mb-5">כל הכבוד! תוכל לעבור ליחידה הבאה בספר Sky High Plus 7 למעלה או לחזור על מילים שסימנת לחזרה.</p>
+        <button onclick="celebrateUnitCompletion()" class="px-6 py-3 rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 font-extrabold shadow-md transition">
+          🎉 קבל בונוס סיום יחידה (+50 XP)
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Custom Words Modal -->
+  <div id="custom-words-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl animate-pop">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+        <h3 class="text-lg font-extrabold text-slate-900">➕ הוספת מילים נוספות מהספר</h3>
+        <button onclick="closeCustomWordsModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-600 mb-4">הוסף מילים ספציפיות מתוך עמודי הספר Sky High Plus SB ישירות ליחידה הפעילה:</p>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">מילה באנגלית (English Word)</label>
+          <input id="cw-en" type="text" placeholder="לדוגמה: discover" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 en-text focus:outline-none focus:border-indigo-500">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">תרגום לעברית</label>
+            <input id="cw-he" type="text" placeholder="לדוגמה: לגלות" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">איך הוגים (תעתיק)</label>
+            <input id="cw-ph" type="text" placeholder="לדוגמה: דִיסְקַאבֶר" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-indigo-500">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">משפט דוגמה באנגלית</label>
+          <input id="cw-ex" type="text" placeholder="לדוגמה: Scientists discover new planets every year." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 en-text focus:outline-none focus:border-indigo-500">
+        </div>
+      </div>
+      <div class="mt-6 flex justify-end gap-2">
+        <button onclick="closeCustomWordsModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">ביטול</button>
+        <button onclick="saveCustomWord()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm">שמור והוסף ליחידה</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Data & Logic -->
+  <script>
+    // =========================================================================
+    // 1. AUTHENTIC SKY HIGH PLUS SB (GRADE 7) CURRICULUM DATA
+    // =========================================================================
+    const CURRICULUM_DATA = [
+      {
+        id: "unit1",
+        title: "Unit 1: Amazing People",
+        hebrewTitle: "יחידה 1: אנשים מדהימים ותכונות",
+        vocab: [
+          { id: "u1_1", en: "achieve", pos: "verb", phonetic: "אַצִ'יב", he: "להשיג / להגשים", example: "With hard work, you can achieve your goals." },
+          { id: "u1_2", en: "brave", pos: "adjective", phonetic: "בְּרֵייב", he: "אמיץ", example: "The brave firefighter rescued the dog from the fire." },
+          { id: "u1_3", en: "challenge", pos: "noun", phonetic: "צַ'אלֶנְג'", he: "אתגר", example: "Learning a new language is an exciting challenge." },
+          { id: "u1_4", en: "community", pos: "noun", phonetic: "קוֹמְיוּנִיטִי", he: "קהילה", example: "Volunteers help make our community a better place." },
+          { id: "u1_5", en: "confident", pos: "adjective", phonetic: "קוֹנְפִידֶנְט", he: "בטוח בעצמו", example: "Maya felt confident before her English presentation." },
+          { id: "u1_6", en: "creative", pos: "adjective", phonetic: "קְרִיאֵיְיטִיב", he: "יצירתי", example: "Tom is very creative and loves painting and music." },
+          { id: "u1_7", en: "curious", pos: "adjective", phonetic: "קְיוּרִיאֶס", he: "סקרן", example: "Curious students always ask interesting questions." },
+          { id: "u1_8", en: "decision", pos: "noun", phonetic: "דִיסִיזֶ'ן", he: "החלטה", example: "Joining the basketball team was a great decision." },
+          { id: "u1_9", en: "encourage", pos: "verb", phonetic: "אֶנְקַארִיג'", he: "לעודד", example: "Good friends always encourage each other to succeed." },
+          { id: "u1_10", en: "experience", pos: "noun", phonetic: "אֶקְסְפִּירִיאֶנְס", he: "חוויה / ניסיון", example: "Visiting London was an unforgettable experience." },
+          { id: "u1_11", en: "generous", pos: "adjective", phonetic: "גֶ'נֶרוֹס", he: "נדיב", example: "It was generous of you to share your lunch with me." },
+          { id: "u1_12", en: "goal", pos: "noun", phonetic: "גוֹל", he: "מטרה / יעד", example: "My goal this year is to read five books in English." },
+          { id: "u1_13", en: "improve", pos: "verb", phonetic: "אִימְפְּרוּב", he: "לשפר / להשתפר", example: "Practicing every day will improve your vocabulary." },
+          { id: "u1_14", en: "independent", pos: "adjective", phonetic: "אִינְדִיפֶּנְדֶנְט", he: "עצמאי", example: "Teenagers like to be independent and solve problems alone." },
+          { id: "u1_15", en: "inspire", pos: "verb", phonetic: "אִינְסְפַּייר", he: "לעורר השראה", example: "Great athletes inspire young kids around the world." },
+          { id: "u1_16", en: "patient", pos: "adjective", phonetic: "פֵּיישֶׁנְט", he: "סבלני", example: "You must be patient when teaching a puppy new tricks." },
+          { id: "u1_17", en: "proud", pos: "adjective", phonetic: "פְּרַאוּד", he: "גאה", example: "Her parents were very proud when she won the prize." },
+          { id: "u1_18", en: "volunteer", pos: "verb/noun", phonetic: "ווֹלַנְטִיר", he: "להתנדב / מתנדב", example: "Many teens volunteer at the animal shelter on Fridays." }
+        ],
+        fillBlanks: [
+          { id: "u1_fb1", before: "If you practice every day, you will", after: "your English speaking skills.", answer: "improve", hint: "לשפר (מתחיל ב-i)", explanation: "המילה improve (לשפר) מתאימה להקשר של תרגול יומיומי ושיפור מיומנויות." },
+          { id: "u1_fb2", before: "The", after: "girl jumped into the cold water to save the child.", answer: "brave", hint: "אמיצה (מתחיל ב-b)", explanation: "brave (אמיץ) מתאר אדם שעושה מעשה גבורה ללא פחד." },
+          { id: "u1_fb3", before: "Our school started a project to help elderly people in our", after: ".", answer: "community", hint: "קהילה (מתחיל ב-c)", explanation: "community (קהילה) מתייחס לאנשים החיים יחד באותה שכונה או עיר." },
+          { id: "u1_fb4", before: "Noam is very", after: "; he always builds amazing models from recycled boxes.", answer: "creative", hint: "יצירתי (מתחיל ב-c)", explanation: "creative (יצירתי) מתאר אדם עם רעיונות מקוריים ודמיון מפותח." },
+          { id: "u1_fb5", before: "My parents were so", after: "of me when I finished the 5-kilometer race.", answer: "proud", hint: "גאים (מתחיל ב-p)", explanation: "proud of (גאה ב-) הוא הצירוף הנכון לאחר הצלחה." },
+          { id: "u1_fb6", before: "It was a difficult", after: ", but she never gave up until she finished.", answer: "challenge", hint: "אתגר (מתחיל ב-c)", explanation: "challenge (אתגר) מתאר משימה קשה הדורשת מאמץ." },
+          { id: "u1_fb7", before: "Teachers always", after: "students to ask questions in class.", answer: "encourage", hint: "מעודדים (מתחיל ב-e)", explanation: "encourage (לעודד) משמעותו לתת תמיכה וביטחון למישהו." },
+          { id: "u1_fb8", before: "Every Saturday, Dan and his sister", after: "at the local hospital.", answer: "volunteer", hint: "מתנדבים (מתחיל ב-v)", explanation: "volunteer (להתנדב) מתאר עזרה לאחרים ללא תמורה כספית." }
+        ],
+        stories: [
+          {
+            id: "u1_s1",
+            title: "The Neighborhood Coding Club",
+            genre: "COMMUNITY & YOUTH",
+            paragraphs: [
+              "When Lior moved to a new town, he felt shy and was not very confident. He loved computers, so he made a brave decision. He decided to start a free coding club for kids in his community.",
+              "At first, only three curious students came to the library. Lior was patient and helped each student build a simple game. He wanted to encourage them to be creative and solve problems on their own.",
+              "Soon, more teenagers joined the club. Together, they achieved an amazing goal: they built a website for a local animal shelter. Lior felt proud of his new friends. Through this experience, he learned that helping others can inspire everyone."
+            ]
+          },
+          {
+            id: "u1_s2",
+            title: "A Generous Young Inventor",
+            genre: "INSPIRING TEENS",
+            paragraphs: [
+              "Shira is a creative seventh-grader who loves science. One day, she noticed that her grandmother had a challenge carrying heavy grocery bags up the stairs. Shira wanted to improve her grandmother's daily life.",
+              "Using old bicycle wheels and a light basket, Shira designed a special rolling cart. She had to be very patient because her first two models broke. However, she was independent and kept trying until the cart worked perfectly.",
+              "Her generous invention helped not only her grandmother, but also five neighbors. Now, Shira plans to volunteer at the youth science center to inspire other kids to build useful things."
+            ]
+          }
+        ],
+        mcqs: [
+          {
+            id: "u1_q1",
+            question: "Why did Lior decide to start a coding club?",
+            options: [
+              "Because his teacher forced him to do it.",
+              "Because he loved computers and wanted to meet kids in his community.",
+              "Because he wanted to earn a lot of money.",
+              "Because he already had twenty friends in town."
+            ],
+            correctIndex: 1,
+            explanation: "בסיפור הראשון נכתב שליאור אהב מחשבים והחליט לפתוח מועדון תכנות חינמי לילדים בקהילה שלו."
+          },
+          {
+            id: "u1_q2",
+            question: "What goal did the students in Lior's club achieve?",
+            options: [
+              "They won a national basketball trophy.",
+              "They repaired old bicycles.",
+              "They built a website for an animal shelter.",
+              "They wrote a science textbook."
+            ],
+            correctIndex: 2,
+            explanation: "התלמידים השיגו מטרה מדהימה: הם בנו אתר אינטרנט עבור מקלט לבעלי חיים."
+          },
+          {
+            id: "u1_q3",
+            question: "What challenge did Shira's grandmother face?",
+            options: [
+              "She didn't know how to use a computer.",
+              "She had trouble carrying heavy grocery bags up the stairs.",
+              "She lost her bicycle in the park.",
+              "She needed help learning English."
+            ],
+            correctIndex: 1,
+            explanation: "סבתא של שירה התקשתה להעלות שקיות מצרכים כבדות במדרגות."
+          },
+          {
+            id: "u1_q4",
+            question: "Which word best describes Shira when her first two models broke?",
+            options: [
+              "Patient",
+              "Lazy",
+              "Afraid",
+              "Angry"
+            ],
+            correctIndex: 0,
+            explanation: "שירה הייתה סבלנית (patient) והמשיכה לנסות עד שהעגלה עבדה בצורה מושלמת."
+          }
+        ],
+        openQuestions: [
+          {
+            id: "u1_oq1",
+            question: "How did Lior help the students in the library?",
+            keywords: ["game", "patient", "helped", "coding", "encourage"],
+            modelAnswer: "Lior was patient and helped each student build a simple game."
+          },
+          {
+            id: "u1_oq2",
+            question: "What is one goal you want to achieve this year? (Use the word 'goal' or 'improve')",
+            keywords: ["goal", "improve", "want", "english"],
+            modelAnswer: "My goal this year is to improve my English and read more stories."
+          }
+        ]
+      },
+      {
+        id: "unit2",
+        title: "Unit 2: Tech & Future Gadgets",
+        hebrewTitle: "יחידה 2: טכנולוגיה וגאדג'טים",
+        vocab: [
+          { id: "u2_1", en: "advanced", pos: "adjective", phonetic: "אַדְוַואנְסְט", he: "מתקדם", example: "Modern smartphones have very advanced cameras." },
+          { id: "u2_2", en: "application", pos: "noun", phonetic: "אַפְּלִיקֵיישֶׁן", he: "אפליקציה / יישום", example: "I downloaded a new application to practice vocabulary." },
+          { id: "u2_3", en: "battery", pos: "noun", phonetic: "בַּאטֶרִי", he: "סוללה", example: "My phone battery is low, so I need a charger." },
+          { id: "u2_4", en: "connect", pos: "verb", phonetic: "קוֹנֶקְט", he: "להתחבר / לחבר", example: "You can connect your headphones using Bluetooth." },
+          { id: "u2_5", en: "control", pos: "verb/noun", phonetic: "קוֹנְטְרוֹל", he: "לשלוט / שליטה", example: "You can control the smart lights with your voice." },
+          { id: "u2_6", en: "device", pos: "noun", phonetic: "דִיבַיְיס", he: "מכשיר / התקן", example: "A tablet is a useful device for reading e-books." },
+          { id: "u2_7", en: "digital", pos: "adjective", phonetic: "דִיגִ'יטַל", he: "דיגיטלי", example: "Many schools use digital books instead of paper ones." },
+          { id: "u2_8", en: "discover", pos: "verb", phonetic: "דִיסְקַאבֶר", he: "לגלות", example: "Astronomers discover new stars with powerful telescopes." },
+          { id: "u2_9", en: "energy", pos: "noun", phonetic: "אֶנֶרְגִ'י", he: "אנרגיה", example: "Solar panels use energy from the sun to make electricity." },
+          { id: "u2_10", en: "future", pos: "noun", phonetic: "פְיוּצֶ'ר", he: "עתיד", example: "In the future, robots might clean our bedrooms." },
+          { id: "u2_11", en: "gadget", pos: "noun", phonetic: "גַאדְגֶ'ט", he: "גאדג'ט / אביזר חכם", example: "A smartwatch is my favorite electronic gadget." },
+          { id: "u2_12", en: "information", pos: "noun", phonetic: "אִינְפוֹרְמֵיישֶׁן", he: "מידע", example: "We can find useful information on the internet." },
+          { id: "u2_13", en: "invent", pos: "verb", phonetic: "אִינְוֶונְט", he: "להמציא", example: "Engineers invent new tools to make life easier." },
+          { id: "u2_14", en: "message", pos: "noun", phonetic: "מֶסֶג'", he: "הודעה", example: "Send me a text message when you arrive home." },
+          { id: "u2_15", en: "predict", pos: "verb", phonetic: "פְּרֶדִיקְט", he: "לחזות / לנבא", example: "Experts predict that electric cars will be everywhere." },
+          { id: "u2_16", en: "screen", pos: "noun", phonetic: "סְקְרִין", he: "מסך", example: "Do not look at a bright screen right before sleeping." },
+          { id: "u2_17", en: "solution", pos: "noun", phonetic: "סוֹלוּשֶׁן", he: "פתרון", example: "Recycling plastic is one solution to pollution." },
+          { id: "u2_18", en: "useful", pos: "adjective", phonetic: "יוּסְפוּל", he: "שימושי", example: "An online dictionary is very useful for students." }
+        ],
+        fillBlanks: [
+          { id: "u2_fb1", before: "My phone", after: "died during the trip, so I couldn't take photos.", answer: "battery", hint: "סוללה (מתחיל ב-b)", explanation: "battery (סוללה) היא מקור הכוח של הטלפון." },
+          { id: "u2_fb2", before: "Click the Wi-Fi icon to", after: "your laptop to the internet.", answer: "connect", hint: "לחבר (מתחיל ב-c)", explanation: "connect (לחבר) משמש לחיבור מכשירים לרשת." },
+          { id: "u2_fb3", before: "Scientists", after: "that people will travel to Mars one day.", answer: "predict", hint: "חוזים / מנבאים (מתחיל ב-p)", explanation: "predict (לחזות) מתאר הערכה לגבי מה שיקרה בעתיד." },
+          { id: "u2_fb4", before: "A smartwatch is a small", after: "that counts your steps.", answer: "gadget", hint: "גאדג'ט (מתחיל ב-g)", explanation: "gadget (גאדג'ט) הוא מכשיר טכנולוגי קטן וחכם." },
+          { id: "u2_fb5", before: "This", after: "is very helpful because it translates English words immediately.", answer: "application", hint: "אפליקציה (מתחיל ב-a)", explanation: "application (אפליקציה) היא תוכנה בטלפון או במחשב." },
+          { id: "u2_fb6", before: "Solar panels turn sunlight into clean", after: ".", answer: "energy", hint: "אנרגיה (מתחיל ב-e)", explanation: "energy (אנרגיה) מופקת מאור השמש." }
+        ],
+        stories: [
+          {
+            id: "u2_s1",
+            title: "The Mystery Signal in Room 4",
+            genre: "TECH MYSTERY",
+            paragraphs: [
+              "During the school science fair, Omer noticed something strange on his laptop screen. A mysterious digital message appeared: 'Help! My battery is at 2 percent!'",
+              "Omer was fascinated. He used an advanced tracking application to connect to the signal. Together with his friend Maya, he searched the hallway to discover which device was sending the alert.",
+              "Behind a bookshelf, they found a tiny flying robot gadget stuck in a spiderweb! Its solar energy panel was covered in dust. They cleaned the panel, and the robot happily flew back to the robotics lab. It was a useful solution to a fun mystery."
+            ]
+          },
+          {
+            id: "u2_s2",
+            title: "Smart Homes of the Future",
+            genre: "FUTURE WORLD",
+            paragraphs: [
+              "What will our houses look like in the future? Technology experts predict that every home will be completely smart. You will control the temperature, lights, and music using just one small device or your voice.",
+              "Engineers already invent amazing tools that save energy. For example, smart windows can become dark when the sun is too hot, keeping the room cool without air conditioning.",
+              "Even your refrigerator will check your food and send information to your parents' phone when you need milk!"
+            ]
+          }
+        ],
+        mcqs: [
+          {
+            id: "u2_q1",
+            question: "What message appeared on Omer's laptop screen?",
+            options: [
+              "Welcome to the science fair!",
+              "Help! My battery is at 2 percent!",
+              "Your internet is disconnected.",
+              "Time for lunch!"
+            ],
+            correctIndex: 1,
+            explanation: "על המסך של עומר הופיעה הודעה שהסוללה נמצאת ב-2 אחוזים בלבד."
+          },
+          {
+            id: "u2_q2",
+            question: "Why did the tiny robot lose power?",
+            options: [
+              "Someone turned it off.",
+              "Its solar energy panel was covered in dust.",
+              "It fell into water.",
+              "It had no Wi-Fi connection."
+            ],
+            correctIndex: 1,
+            explanation: "הפאנל הסולארי של הרובוט היה מכוסה באבק ולכן לא קלט אנרגיה."
+          },
+          {
+            id: "u2_q3",
+            question: "According to the second story, how will smart windows save energy?",
+            options: [
+              "By opening automatically at night.",
+              "By becoming dark when the sun is too hot.",
+              "By playing relaxing music.",
+              "By sending text messages."
+            ],
+            correctIndex: 1,
+            explanation: "חלונות חכמים יהפכו לכהים כשהשמש חזקה מדי וכך ישמרו על קרירות החדר ויחסכו אנרגיה."
+          }
+        ],
+        openQuestions: [
+          {
+            id: "u2_oq1",
+            question: "How did Omer and Maya find the tiny robot?",
+            keywords: ["application", "connect", "signal", "bookshelf", "searched"],
+            modelAnswer: "They used an advanced application to connect to the signal and found it behind a bookshelf."
+          },
+          {
+            id: "u2_oq2",
+            question: "What is your favorite gadget or device, and why is it useful?",
+            keywords: ["device", "gadget", "useful", "phone", "computer", "because"],
+            modelAnswer: "My smartphone is my favorite device because it is useful for learning English."
+          }
+        ]
+      },
+      {
+        id: "unit3",
+        title: "Unit 3: Extreme Sports & Nature",
+        hebrewTitle: "יחידה 3: ספורט אתגרי וטבע",
+        vocab: [
+          { id: "u3_1", en: "adventure", pos: "noun", phonetic: "אַדְוֶונְצֶ'ר", he: "הרפתקה", example: "Hiking in the desert is an exciting adventure." },
+          { id: "u3_2", en: "amazing", pos: "adjective", phonetic: "אַמֵייזִינְג", he: "מדהים", example: "The view from the top of Mount Hermon was amazing." },
+          { id: "u3_3", en: "athlete", pos: "noun", phonetic: "אַתְלִיט", he: "ספורטאי", example: "Every Olympic athlete trains for many hours a day." },
+          { id: "u3_4", en: "climate", pos: "noun", phonetic: "קְלַיְימֶט", he: "אקלים", example: "The climate in Eilat is very hot and dry." },
+          { id: "u3_5", en: "compete", pos: "verb", phonetic: "קוֹמְפִּיט", he: "להתחרות", example: "Surfers from ten countries will compete in the championship." },
+          { id: "u3_6", en: "dangerous", pos: "adjective", phonetic: "דֵיינְגֶ'רוֹס", he: "מסוכן", example: "Climbing without a helmet can be very dangerous." },
+          { id: "u3_7", en: "environment", pos: "noun", phonetic: "אֶנְוַויְירוֹנְמֶנְט", he: "סביבה", example: "We must protect the environment and keep beaches clean." },
+          { id: "u3_8", en: "equipment", pos: "noun", phonetic: "אֶקְוִויפְּמֶנְט", he: "ציוד", example: "Always check your climbing equipment before starting." },
+          { id: "u3_9", en: "explore", pos: "verb", phonetic: "אֶקְסְפְּלוֹר", he: "לחקור / לסייר", example: "Divers love to explore coral reefs under the sea." },
+          { id: "u3_10", en: "extreme", pos: "adjective", phonetic: "אֶקְסְטְרִים", he: "קיצוני / אתגרי", example: "Snowboarding and skydiving are popular extreme sports." },
+          { id: "u3_11", en: "journey", pos: "noun", phonetic: "גֶ'רְנִי", he: "מסע", example: "The journey across the ocean took three weeks." },
+          { id: "u3_12", en: "mountain", pos: "noun", phonetic: "מַאוּנְטֶן", he: "הר", example: "Mount Everest is the highest mountain in the world." },
+          { id: "u3_13", en: "nature", pos: "noun", phonetic: "נֵייצֶ'ר", he: "טבע", example: "Spending time in nature helps us feel calm and happy." },
+          { id: "u3_14", en: "prepare", pos: "verb", phonetic: "פְּרִיפֵּר", he: "להתכונן / להכין", example: "Runners prepare for a marathon by eating healthy food." },
+          { id: "u3_15", en: "protect", pos: "verb", phonetic: "פְּרוֹטֶקְט", he: "להגן", example: "Sunglasses protect your eyes from the bright sun." },
+          { id: "u3_16", en: "reach", pos: "verb", phonetic: "רִיץ'", he: "להגיע ל-", example: "It took us four hours to reach the waterfall." },
+          { id: "u3_17", en: "survive", pos: "verb", phonetic: "סֶרְוַויְיב", he: "לשרוד", example: "Camels can survive in the desert without water for days." },
+          { id: "u3_18", en: "weather", pos: "noun", phonetic: "וֶודֶ'ר", he: "מזג אוויר", example: "Check the weather forecast before going on a hike." }
+        ],
+        fillBlanks: [
+          { id: "u3_fb1", before: "You need special safety", after: "like a helmet and ropes for rock climbing.", answer: "equipment", hint: "ציוד (מתחיל ב-e)", explanation: "equipment (ציוד) מתייחס לכלים ולאביזרים הדרושים לפעילות." },
+          { id: "u3_fb2", before: "After walking for five hours, we finally managed to", after: "the top of the hill.", answer: "reach", hint: "להגיע ל- (מתחיל ב-r)", explanation: "reach (להגיע ל-) משמש להגעה ליעד לאחר מאמץ." },
+          { id: "u3_fb3", before: "Swimming in a stormy ocean is very", after: ".", answer: "dangerous", hint: "מסוכן (מתחיל ב-d)", explanation: "dangerous (מסוכן) מתאר מצב שעלול לגרום לפגיעה." },
+          { id: "u3_fb4", before: "Over fifty young runners will", after: "in the Tel Aviv race tomorrow.", answer: "compete", hint: "יתחרו (מתחיל ב-c)", explanation: "compete (להתחרות) מתאר השתתפות בתחרות ספורט." },
+          { id: "u3_fb5", before: "Polar bears have thick fur to", after: "in the freezing cold.", answer: "survive", hint: "לשרוד (מתחיל ב-s)", explanation: "survive (לשרוד) משמעותו להישאר בחיים בתנאים קשים." },
+          { id: "u3_fb6", before: "We should always", after: "wild animals and never leave trash in the forest.", answer: "protect", hint: "להגן (מתחיל ב-p)", explanation: "protect (להגן) משמעותו לשמור מפני סכנה או נזק." }
+        ],
+        stories: [
+          {
+            id: "u3_s1",
+            title: "Storm on Mount Gilboa",
+            genre: "OUTDOOR ADVENTURE",
+            paragraphs: [
+              "Last spring, Daniel and his dad went on a weekend adventure to explore the trails of Mount Gilboa. Before they left, they checked the weather and packed warm clothes, water, and hiking equipment.",
+              "In the morning, the nature around them looked amazing, with colorful wildflowers everywhere. However, suddenly dark clouds covered the sky and strong winds began to blow.",
+              "Hiking in a storm can be dangerous, so they used their map to reach a wooden shelter nearby. They stayed dry and safe until the rain stopped. That journey taught Daniel why it is so important to prepare well for outdoor trips."
+            ]
+          },
+          {
+            id: "u3_s2",
+            title: "Young Surfers Protecting the Sea",
+            genre: "SPORTS & NATURE",
+            paragraphs: [
+              "Every summer, young surfers compete in an exciting extreme water sport event in Herzliya. Every athlete trains hard in the waves to show their best tricks.",
+              "Besides surfing, these teenagers care deeply about the environment. Plastic bags in the ocean can harm sea turtles that try to survive in the water.",
+              "Therefore, before every competition, the surfers spend an hour cleaning the beach to protect marine life. They prove that sports and nature belong together."
+            ]
+          }
+        ],
+        mcqs: [
+          {
+            id: "u3_q1",
+            question: "What did Daniel and his dad pack before their trip?",
+            options: [
+              "Surfboards and swimsuits.",
+              "Warm clothes, water, and hiking equipment.",
+              "Laptops and video games.",
+              "Bicycles and helmets."
+            ],
+            correctIndex: 1,
+            explanation: "לפני היציאה לטיול הם בדקו את מזג האוויר וארזו בגדים חמים, מים וציוד טיולים."
+          },
+          {
+            id: "u3_q2",
+            question: "What did they do when the storm started?",
+            options: [
+              "They climbed higher up the mountain.",
+              "They used their map to reach a wooden shelter.",
+              "They called a helicopter.",
+              "They ran back to the beach."
+            ],
+            correctIndex: 1,
+            explanation: "הם השתמשו במפה כדי להגיע למחסה עץ קרוב ונשארו שם יבשים ובטוחים."
+          },
+          {
+            id: "u3_q3",
+            question: "What do the young surfers do before every competition?",
+            options: [
+              "They clean the beach for an hour.",
+              "They sleep on the sand.",
+              "They watch movies.",
+              "They build wooden shelters."
+            ],
+            correctIndex: 0,
+            explanation: "לפני כל תחרות הגולשים מנקים את החוף במשך שעה כדי להגן על הסביבה הימית."
+          }
+        ],
+        openQuestions: [
+          {
+            id: "u3_oq1",
+            question: "Why is it dangerous to hike during a storm?",
+            keywords: ["weather", "wind", "dangerous", "storm", "mountain", "fall"],
+            modelAnswer: "It is dangerous because the weather changes fast and strong winds can hurt hikers."
+          },
+          {
+            id: "u3_oq2",
+            question: "How can students help protect the environment at school or at the beach?",
+            keywords: ["protect", "environment", "clean", "trash", "recycle"],
+            modelAnswer: "Students can protect the environment by recycling bottles and keeping beaches clean."
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. STATE & LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = "skyHighPlus7_progress_v1";
+
+    let appState = {
+      currentUnitId: "unit1",
+      currentStage: 1,
+      xp: 0,
+      streak: 0,
+      wordStatus: {},       // { wordId: 'learned' | 'review' }
+      completedStories: {}, // { storyId: true }
+      completedStages: {},  // { "unit1_s2": true, ... }
+      customWords: {},      // { unitId: [ ...words ] }
+    };
+
+    // Session UI State
+    let stage1Mode = "flashcards"; // 'flashcards' | 'matching'
+    let flashcardFilter = "all";   // 'all' | 'review' | 'learned'
+    let currentCardIdx = 0;
+    let isCardFlipped = false;
+
+    let matchSelectedEn = null;
+    let matchSelectedHe = null;
+    let matchPairs = [];
+    let matchedCount = 0;
+
+    let fillMode = "bank"; // 'bank' | 'type'
+    let activeBlankId = null;
+    let userBlankAnswers = {}; // { blankId: string }
+
+    let currentStoryIdx = 0;
+    let mcqAnswers = {}; // { qId: selectedIndex }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          appState = { ...appState, ...parsed };
+        }
+      } catch (e) {
+        console.warn("Could not load saved progress:", e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn("Could not save progress:", e);
+      }
+      updateHeaderStats();
+    }
+
+    function getCurrentUnit() {
+      const base = CURRICULUM_DATA.find(u => u.id === appState.currentUnitId) || CURRICULUM_DATA[0];
+      const extras = appState.customWords[base.id] || [];
+      return {
+        ...base,
+        vocab: [...base.vocab, ...extras]
+      };
+    }
+
+    // =========================================================================
+    // 3. TEXT-TO-SPEECH (WEB SPEECH API)
+    // =========================================================================
+    function speakText(text, rate = 0.92) {
+      if (!('speechSynthesis' in window)) {
+        showToast("הדפדפן שלך אינו תומך בהקראה קולית.", "warning");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      utterance.rate = rate;
+      utterance.pitch = 1.0;
+
+      const voices = window.speechSynthesis.getVoices();
+      const preferred = voices.find(v => v.lang.includes('en-US') && (v.name.includes('Google') || v.name.includes('Natural') || v.name.includes('Samantha')))
+                     || voices.find(v => v.lang.startsWith('en'));
+      if (preferred) utterance.voice = preferred;
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    // =========================================================================
+    // 4. GAMIFICATION & TOAST FEEDBACK
+    // =========================================================================
+    function addXP(amount, message) {
+      appState.xp += amount;
+      saveState();
+      if (message) {
+        showToast(`${message} (+${amount} XP ⚡)`, "success");
+      }
+    }
+
+    function incrementStreak() {
+      appState.streak += 1;
+      saveState();
+    }
+
+    function resetStreak() {
+      appState.streak = 0;
+      saveState();
+    }
+
+    function showToast(msg, type = "info") {
+      const container = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      const colors = {
+        success: "bg-emerald-600 text-white border-emerald-400",
+        warning: "bg-amber-500 text-slate-950 border-amber-300",
+        error: "bg-rose-600 text-white border-rose-400",
+        info: "bg-slate-900 text-white border-slate-700"
+      };
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border font-bold text-sm text-center animate-pop ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transition = "opacity 0.3s ease";
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    function updateHeaderStats() {
+      document.getElementById("stat-xp").textContent = appState.xp;
+      document.getElementById("stat-streak").textContent = appState.streak;
+
+      // Calculate Unit Progress
+      const unit = getCurrentUnit();
+      const learnedInUnit = unit.vocab.filter(w => appState.wordStatus[w.id] === 'learned').length;
+      const storiesRead = unit.stories.filter(s => appState.completedStories[s.id]).length;
+      const s2Done = appState.completedStages[`${unit.id}_s2`] ? 1 : 0;
+      const s4Done = appState.completedStages[`${unit.id}_s4`] ? 1 : 0;
+
+      const vocabRatio = unit.vocab.length > 0 ? (learnedInUnit / unit.vocab.length) * 40 : 0;
+      const storyRatio = unit.stories.length > 0 ? (storiesRead / unit.stories.length) * 20 : 0;
+      const totalPct = Math.min(100, Math.round(vocabRatio + storyRatio + (s2Done * 20) + (s4Done * 20)));
+
+      document.getElementById("unit-progress-text").textContent = `${totalPct}%`;
+      document.getElementById("unit-progress-bar").style.width = `${totalPct}%`;
+    }
+
+    // =========================================================================
+    // 5. UNIT & STAGE NAVIGATION
+    // =========================================================================
+    function renderUnitSelector() {
+      const container = document.getElementById("unit-selector");
+      container.innerHTML = CURRICULUM_DATA.map(unit => {
+        const active = unit.id === appState.currentUnitId;
+        return `
+          <button onclick="selectUnit('${unit.id}')"
+            class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition border ${
+              active
+                ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
+                : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+            }">
+            ${unit.hebrewTitle}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectUnit(unitId) {
+      stopSpeech();
+      hideWordTooltip();
+      appState.currentUnitId = unitId;
+      currentCardIdx = 0;
+      isCardFlipped = false;
+      flashcardFilter = "all";
+      userBlankAnswers = {};
+      activeBlankId = null;
+      currentStoryIdx = 0;
+      mcqAnswers = {};
+      saveState();
+
+      renderUnitSelector();
+      renderStage1();
+      renderStage2();
+      renderStage3();
+      renderStage4();
+    }
+
+    function switchStage(stageNum) {
+      stopSpeech();
+      hideWordTooltip();
+      appState.currentStage = stageNum;
+      saveState();
+
+      // Update Views
+      document.querySelectorAll(".stage-view").forEach(el => el.classList.add("hidden"));
+      document.getElementById(`stage-${stageNum}`).classList.remove("hidden");
+
+      // Update Nav Tabs
+      for (let i = 1; i <= 4; i++) {
+        const btn = document.getElementById(`nav-stage-${i}`);
+        const badge = btn.querySelector(".stage-badge");
+        if (i === stageNum) {
+          btn.className = "stage-tab flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2 px-2 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-indigo-700 shadow-sm border border-indigo-200 transition";
+          badge.className = "w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold bg-indigo-600 text-white stage-badge";
+        } else {
+          btn.className = "stage-tab flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-white/60 transition";
+          badge.className = "w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold bg-slate-200 text-slate-700 stage-badge";
+        }
+      }
+
+      if (stageNum === 1) renderStage1();
+      if (stageNum === 2) renderStage2();
+      if (stageNum === 3) renderStage3();
+      if (stageNum === 4) renderStage4();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // =========================================================================
+    // 6. STAGE 1: VOCABULARY BUILDER & MATCHING GAME
+    // =========================================================================
+    function setStage1Mode(mode) {
+      stage1Mode = mode;
+      const fcBtn = document.getElementById("s1-btn-flashcards");
+      const mgBtn = document.getElementById("s1-btn-matching");
+      const fcView = document.getElementById("s1-flashcards-view");
+      const mgView = document.getElementById("s1-matching-view");
+
+      if (mode === "flashcards") {
+        fcBtn.className = "px-3.5 py-2 rounded-lg text-sm font-bold bg-white text-indigo-700 shadow-sm transition";
+        mgBtn.className = "px-3.5 py-2 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition";
+        fcView.classList.remove("hidden");
+        mgView.classList.add("hidden");
+        renderFlashcard();
+      } else {
+        mgBtn.className = "px-3.5 py-2 rounded-lg text-sm font-bold bg-white text-indigo-700 shadow-sm transition";
+        fcBtn.className = "px-3.5 py-2 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition";
+        mgView.classList.remove("hidden");
+        fcView.classList.add("hidden");
+        initMatchingGame();
+      }
+    }
+
+    function getFilteredVocab() {
+      const unit = getCurrentUnit();
+      if (flashcardFilter === "review") {
+        return unit.vocab.filter(w => appState.wordStatus[w.id] === "review");
+      }
+      if (flashcardFilter === "learned") {
+        return unit.vocab.filter(w => appState.wordStatus[w.id] === "learned");
+      }
+      return unit.vocab;
+    }
+
+    function setFlashcardFilter(filter) {
+      flashcardFilter = filter;
+      currentCardIdx = 0;
+      isCardFlipped = false;
+
+      ["all", "review", "learned"].forEach(f => {
+        const btn = document.getElementById(`filter-${f}`);
+        if (f === filter) {
+          btn.classList.add("ring-2", "ring-indigo-500", "ring-offset-1");
+        } else {
+          btn.classList.remove("ring-2", "ring-indigo-500", "ring-offset-1");
+        }
+      });
+
+      renderFlashcard();
+    }
+
+    function renderStage1() {
+      updateVocabCounts();
+      renderFlashcard();
+      renderQuickVocabList();
+    }
+
+    function updateVocabCounts() {
+      const unit = getCurrentUnit();
+      const reviewCount = unit.vocab.filter(w => appState.wordStatus[w.id] === "review").length;
+      const learnedCount = unit.vocab.filter(w => appState.wordStatus[w.id] === "learned").length;
+
+      document.getElementById("count-all").textContent = unit.vocab.length;
+      document.getElementById("count-review").textContent = reviewCount;
+      document.getElementById("count-learned").textContent = learnedCount;
+    }
+
+    function renderFlashcard() {
+      updateVocabCounts();
+      const list = getFilteredVocab();
+      const inner = document.getElementById("flashcard-inner");
+      inner.classList.remove("rotate-y-180");
+      isCardFlipped = false;
+
+      if (list.length === 0) {
+        document.getElementById("fc-index").textContent = "0";
+        document.getElementById("fc-total").textContent = "0";
+        document.getElementById("fc-word").textContent = "No cards here!";
+        document.getElementById("fc-phonetic").textContent = "אין כרטיסיות בסינון זה";
+        document.getElementById("fc-pos").textContent = "";
+        document.getElementById("fc-hebrew").textContent = "בחר 'כל המילים' למעלה";
+        document.getElementById("fc-example").textContent = "Switch back to 'All Words' to keep practicing.";
+        document.getElementById("fc-status-badge").textContent = "ריק";
+        return;
+      }
+
+      if (currentCardIdx >= list.length) currentCardIdx = 0;
+      if (currentCardIdx < 0) currentCardIdx = list.length - 1;
+
+      const card = list[currentCardIdx];
+      document.getElementById("fc-index").textContent = currentCardIdx + 1;
+      document.getElementById("fc-total").textContent = list.length;
+      document.getElementById("fc-pos").textContent = card.pos || "word";
+      document.getElementById("fc-word").textContent = card.en;
+      document.getElementById("fc-phonetic").textContent = card.phonetic;
+      document.getElementById("fc-hebrew").textContent = card.he;
+      document.getElementById("fc-example").textContent = card.example;
+
+      const status = appState.wordStatus[card.id];
+      const badge = document.getElementById("fc-status-badge");
+      if (status === "learned") {
+        badge.textContent = "✅ נלמד";
+        badge.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800";
+      } else if (status === "review") {
+        badge.textContent = "🔄 לחזרה";
+        badge.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800";
+      } else {
+        badge.textContent = "✨ מילה חדשה";
+        badge.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700";
+      }
+    }
+
+    function flipFlashcard() {
+      const list = getFilteredVocab();
+      if (list.length === 0) return;
+      isCardFlipped = !isCardFlipped;
+      const inner = document.getElementById("flashcard-inner");
+      if (isCardFlipped) {
+        inner.classList.add("rotate-y-180");
+      } else {
+        inner.classList.remove("rotate-y-180");
+      }
+    }
+
+    function speakCurrentCardWord() {
+      const list = getFilteredVocab();
+      if (!list.length) return;
+      speakText(list[currentCardIdx].en, 0.88);
+    }
+
+    function speakCurrentCardExample() {
+      const list = getFilteredVocab();
+      if (!list.length) return;
+      speakText(list[currentCardIdx].example, 0.92);
+    }
+
+    function nextFlashcard() {
+      const list = getFilteredVocab();
+      if (!list.length) return;
+      currentCardIdx = (currentCardIdx + 1) % list.length;
+      renderFlashcard();
+    }
+
+    function prevFlashcard() {
+      const list = getFilteredVocab();
+      if (!list.length) return;
+      currentCardIdx = (currentCardIdx - 1 + list.length) % list.length;
+      renderFlashcard();
+    }
+
+    function markFlashcard(status) {
+      const list = getFilteredVocab();
+      if (!list.length) return;
+      const card = list[currentCardIdx];
+      const prevStatus = appState.wordStatus[card.id];
+      appState.wordStatus[card.id] = status;
+      saveState();
+
+      if (status === "learned" && prevStatus !== "learned") {
+        incrementStreak();
+        addXP(5, `מעולה! המילה "${card.en}" סומנה כנלמדה`);
+      } else if (status === "review") {
+        showToast(`המילה "${card.en}" נוספה לרשימת החזרה 🔄`, "info");
+      }
+
+      renderQuickVocabList();
+      nextFlashcard();
+    }
+
+    function renderQuickVocabList() {
+      const unit = getCurrentUnit();
+      const grid = document.getElementById("quick-vocab-grid");
+      grid.innerHTML = unit.vocab.map(w => {
+        const st = appState.wordStatus[w.id];
+        const borderClass = st === "learned"
+          ? "border-emerald-200 bg-emerald-50/40"
+          : st === "review"
+            ? "border-amber-200 bg-amber-50/40"
+            : "border-slate-200 bg-slate-50/50";
+        return `
+          <div class="flex items-center justify-between p-2.5 rounded-xl border ${borderClass}">
+            <div class="flex items-center gap-2 min-w-0">
+              <button onclick="speakText('${w.en.replace(/'/g, "\\'")}', 0.88)" class="w-8 h-8 rounded-lg bg-white border border-slate-200 hover:bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 text-sm">
+                🔊
+              </button>
+              <div class="truncate">
+                <div class="font-bold text-slate-900 text-sm en-text truncate">${w.en}</div>
+                <div class="text-xs text-slate-500 truncate">${w.he}</div>
+              </div>
+            </div>
+            <span class="text-xs shrink-0">${st === "learned" ? "✅" : st === "review" ? "🔄" : ""}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Matching Game Logic
+    function initMatchingGame() {
+      const unit = getCurrentUnit();
+      const shuffled = [...unit.vocab].sort(() => Math.random() - 0.5).slice(0, 6);
+      matchPairs = shuffled;
+      matchedCount = 0;
+      matchSelectedEn = null;
+      matchSelectedHe = null;
+      document.getElementById("match-score").textContent = "0";
+
+      const enCol = document.getElementById("match-en-col");
+      const heCol = document.getElementById("match-he-col");
+
+      const enItems = [...shuffled].sort(() => Math.random() - 0.5);
+      const heItems = [...shuffled].sort(() => Math.random() - 0.5);
+
+      enCol.innerHTML = enItems.map(item => `
+        <button id="m-en-${item.id}" onclick="selectMatchEn('${item.id}', '${item.en.replace(/'/g, "\\'")}')"
+          class="w-full py-3.5 px-4 rounded-xl bg-slate-50 hover:bg-indigo-50 border-2 border-slate-200 font-extrabold text-slate-800 en-text text-sm sm:text-base transition text-center">
+          ${item.en}
+        </button>
+      `).join("");
+
+      heCol.innerHTML = heItems.map(item => `
+        <button id="m-he-${item.id}" onclick="selectMatchHe('${item.id}')"
+          class="w-full py-3.5 px-4 rounded-xl bg-slate-50 hover:bg-indigo-50 border-2 border-slate-200 font-bold text-slate-800 text-sm sm:text-base transition text-center">
+          ${item.he}
+        </button>
+      `).join("");
+    }
+
+    function selectMatchEn(id, wordText) {
+      const btn = document.getElementById(`m-en-${id}`);
+      if (!btn || btn.disabled) return;
+      speakText(wordText, 0.9);
+
+      document.querySelectorAll("[id^='m-en-']").forEach(b => {
+        if (!b.disabled) b.classList.remove("border-indigo-600", "bg-indigo-100");
+      });
+      btn.classList.add("border-indigo-600", "bg-indigo-100");
+      matchSelectedEn = id;
+      checkMatchAttempt();
+    }
+
+    function selectMatchHe(id) {
+      const btn = document.getElementById(`m-he-${id}`);
+      if (!btn || btn.disabled) return;
+
+      document.querySelectorAll("[id^='m-he-']").forEach(b => {
+        if (!b.disabled) b.classList.remove("border-indigo-600", "bg-indigo-100");
+      });
+      btn.classList.add("border-indigo-600", "bg-indigo-100");
+      matchSelectedHe = id;
+      checkMatchAttempt();
+    }
+
+    function checkMatchAttempt() {
+      if (!matchSelectedEn || !matchSelectedHe) return;
+
+      const enBtn = document.getElementById(`m-en-${matchSelectedEn}`);
+      const heBtn = document.getElementById(`m-he-${matchSelectedHe}`);
+
+      if (matchSelectedEn === matchSelectedHe) {
+        enBtn.disabled = true;
+        heBtn.disabled = true;
+        enBtn.className = "w-full py-3.5 px-4 rounded-xl bg-emerald-100 border-2 border-emerald-400 font-extrabold text-emerald-900 en-text text-sm sm:text-base opacity-75";
+        heBtn.className = "w-full py-3.5 px-4 rounded-xl bg-emerald-100 border-2 border-emerald-400 font-bold text-emerald-900 text-sm sm:text-base opacity-75";
+        matchedCount++;
+        document.getElementById("match-score").textContent = matchedCount;
+        incrementStreak();
+
+        if (matchedCount === matchPairs.length) {
+          addXP(25, "אלוף! סיימת סבב התאמת מילים בהצלחה!");
+        }
+      } else {
+        resetStreak();
+        enBtn.classList.add("border-rose-500", "bg-rose-100");
+        heBtn.classList.add("border-rose-500", "bg-rose-100");
+        setTimeout(() => {
+          enBtn.classList.remove("border-rose-500", "bg-rose-100", "border-indigo-600", "bg-indigo-100");
+          heBtn.classList.remove("border-rose-500", "bg-rose-100", "border-indigo-600", "bg-indigo-100");
+        }, 450);
+      }
+
+      matchSelectedEn = null;
+      matchSelectedHe = null;
+    }
+
+    // =========================================================================
+    // 7. STAGE 2: FILL-IN-THE-BLANKS
+    // =========================================================================
+    function setFillMode(mode) {
+      fillMode = mode;
+      const bankBtn = document.getElementById("s2-btn-bank");
+      const typeBtn = document.getElementById("s2-btn-type");
+      const bankBox = document.getElementById("word-bank-container");
+
+      if (mode === "bank") {
+        bankBtn.className = "px-3.5 py-2 rounded-lg text-sm font-bold bg-white text-indigo-700 shadow-sm transition";
+        typeBtn.className = "px-3.5 py-2 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition";
+        bankBox.classList.remove("hidden");
+      } else {
+        typeBtn.className = "px-3.5 py-2 rounded-lg text-sm font-bold bg-white text-indigo-700 shadow-sm transition";
+        bankBtn.className = "px-3.5 py-2 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition";
+        bankBox.classList.add("hidden");
+      }
+      renderStage2();
+    }
+
+    function renderStage2() {
+      const unit = getCurrentUnit();
+      const blanks = unit.fillBlanks;
+      if (!activeBlankId && blanks.length > 0) {
+        activeBlankId = blanks[0].id;
+      }
+
+      // Render Word Bank
+      const bankList = document.getElementById("word-bank-list");
+      const shuffledAnswers = [...blanks].map(b => b.answer).sort();
+      const usedWords = Object.values(userBlankAnswers).map(v => v.toLowerCase().trim());
+
+      bankList.innerHTML = shuffledAnswers.map(word => {
+        const isUsed = usedWords.includes(word.toLowerCase());
+        return `
+          <button onclick="pickWordFromBank('${word}')"
+            class="px-3.5 py-1.5 rounded-xl font-bold text-sm border transition ${
+              isUsed
+                ? "bg-slate-200 text-slate-400 border-slate-300 line-through"
+                : "bg-white hover:bg-indigo-600 hover:text-white text-indigo-900 border-indigo-300 shadow-sm"
+            }">
+            ${word}
+          </button>
+        `;
+      }).join("");
+
+      // Render Sentences
+      const container = document.getElementById("fill-sentences-container");
+      container.innerHTML = blanks.map((item, idx) => {
+        const val = userBlankAnswers[item.id] || "";
+        const isActive = activeBlankId === item.id;
+        const fullSentence = `${item.before} ${item.answer} ${item.after}`;
+
+        return `
+          <div onclick="setActiveBlank('${item.id}')"
+            class="bg-white rounded-2xl p-4 sm:p-5 border-2 transition cursor-pointer ${
+              isActive ? "border-indigo-500 shadow-md" : "border-slate-200 hover:border-slate-300"
+            }">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-extrabold text-xs flex items-center justify-center">${idx + 1}</span>
+                <button onclick="event.stopPropagation(); speakText('${fullSentence.replace(/'/g, "\\'")}', 0.9)"
+                  class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center gap-1">
+                  <span>🔊</span>
+                  <span>הקרא משפט</span>
+                </button>
+              </div>
+              <button onclick="event.stopPropagation(); showBlankHint('${item.id}')"
+                class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold">
+                💡 רמז
+              </button>
+            </div>
+
+            <div class="mt-3 en-text text-base sm:text-lg font-medium text-slate-800 leading-relaxed flex flex-wrap items-center gap-2">
+              <span>${item.before}</span>
+              ${
+                fillMode === "bank"
+                  ? `<span id="blank-slot-${item.id}" class="inline-flex items-center justify-center min-w-[120px] px-3 py-1 rounded-xl border-2 border-dashed font-extrabold text-indigo-700 ${
+                      val ? "bg-indigo-50 border-indigo-400" : "bg-slate-50 border-slate-300 text-slate-400"
+                    }">${val || "____"}</span>`
+                  : `<input type="text" value="${val}" oninput="handleBlankInput('${item.id}', this.value)"
+                      placeholder="הקלד מילה..."
+                      class="w-36 px-3 py-1 rounded-xl border-2 border-slate-300 focus:border-indigo-500 focus:outline-none font-bold text-indigo-700 bg-slate-50" />`
+              }
+              <span>${item.after}</span>
+            </div>
+
+            <div id="blank-feedback-${item.id}" class="hidden mt-3 text-xs sm:text-sm font-bold p-2.5 rounded-xl"></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function setActiveBlank(id) {
+      activeBlankId = id;
+      if (fillMode === "bank") {
+        renderStage2();
+      }
+    }
+
+    function pickWordFromBank(word) {
+      const unit = getCurrentUnit();
+      if (!activeBlankId && unit.fillBlanks.length > 0) {
+        activeBlankId = unit.fillBlanks[0].id;
+      }
+      userBlankAnswers[activeBlankId] = word;
+      speakText(word, 0.9);
+
+      // Move focus to next empty blank automatically
+      const nextEmpty = unit.fillBlanks.find(b => !userBlankAnswers[b.id]);
+      if (nextEmpty) {
+        activeBlankId = nextEmpty.id;
+      }
+      renderStage2();
+    }
+
+    function handleBlankInput(id, val) {
+      userBlankAnswers[id] = val;
+    }
+
+    function showBlankHint(id) {
+      const unit = getCurrentUnit();
+      const item = unit.fillBlanks.find(b => b.id === id);
+      if (!item) return;
+      const fb = document.getElementById(`blank-feedback-${id}`);
+      fb.className = "mt-3 text-xs sm:text-sm font-bold p-2.5 rounded-xl bg-amber-50 text-amber-900 border border-amber-200 block";
+      fb.textContent = `💡 רמז: ${item.hint}`;
+    }
+
+    function checkAllFillBlanks() {
+      const unit = getCurrentUnit();
+      let correctCount = 0;
+
+      unit.fillBlanks.forEach(item => {
+        const userAns = (userBlankAnswers[item.id] || "").trim().toLowerCase();
+        const fb = document.getElementById(`blank-feedback-${item.id}`);
+        if (userAns === item.answer.toLowerCase()) {
+          correctCount++;
+          fb.className = "mt-3 text-xs sm:text-sm font-bold p-2.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 block";
+          fb.textContent = `✅ מצוין! ${item.explanation}`;
+        } else {
+          fb.className = "mt-3 text-xs sm:text-sm font-bold p-2.5 rounded-xl bg-rose-50 text-rose-800 border border-rose-200 block";
+          fb.textContent = `❌ לא מדויק. התשובה הנכונה היא "${item.answer}". ${item.explanation}`;
+        }
+      });
+
+      if (correctCount === unit.fillBlanks.length) {
+        if (!appState.completedStages[`${unit.id}_s2`]) {
+          appState.completedStages[`${unit.id}_s2`] = true;
+          addXP(30, "כל הכבוד! השלמת את כל המשפטים בהצלחה!");
+        } else {
+          showToast("כל התשובות נכונות! עבודה נהדרת!", "success");
+        }
+        incrementStreak();
+      } else {
+        showToast(`צדקת ב-${correctCount} מתוך ${unit.fillBlanks.length} משפטים. תקן ונסה שוב!`, "warning");
+      }
+      saveState();
+    }
+
+    // =========================================================================
+    // 8. STAGE 3: INTERACTIVE READING WITH VOCAB TOOLTIPS
+    // =========================================================================
+    function renderStage3() {
+      const unit = getCurrentUnit();
+      const selector = document.getElementById("story-selector");
+
+      selector.innerHTML = unit.stories.map((st, idx) => {
+        const active = idx === currentStoryIdx;
+        const read = appState.completedStories[st.id];
+        return `
+          <button onclick="selectStory(${idx})"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition border ${
+              active
+                ? "bg-violet-600 text-white border-violet-600 shadow-sm"
+                : "bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200"
+            }">
+            סיפור ${idx + 1} ${read ? "✅" : ""}
+          </button>
+        `;
+      }).join("");
+
+      const story = unit.stories[currentStoryIdx] || unit.stories[0];
+      document.getElementById("story-title").textContent = story.title;
+      document.getElementById("story-genre-badge").textContent = story.genre;
+
+      const totalWords = story.paragraphs.join(" ").split(/\s+/).length;
+      document.getElementById("story-word-count").textContent = `${totalWords} words`;
+
+      // Build regex to highlight unit vocabulary words naturally
+      const vocabMap = {};
+      unit.vocab.forEach(v => {
+        vocabMap[v.en.toLowerCase()] = v;
+      });
+      const sortedWords = Object.keys(vocabMap).sort((a, b) => b.length - a.length);
+      const regex = new RegExp(`\\b(${sortedWords.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join("|")})\\b`, "gi");
+
+      const contentEl = document.getElementById("story-content");
+      contentEl.innerHTML = story.paragraphs.map((para, pIdx) => {
+        const highlighted = para.replace(regex, (match) => {
+          const entry = vocabMap[match.toLowerCase()];
+          if (!entry) return match;
+          return `<span class="vocab-highlight" onclick="showWordTooltip(event, '${entry.id}')">${match}</span>`;
+        });
+        return `
+          <div class="flex items-start gap-3 group">
+            <button onclick="speakText('${para.replace(/'/g, "\\'")}', 0.9)"
+              class="mt-1.5 w-8 h-8 rounded-full bg-slate-100 hover:bg-indigo-100 text-indigo-600 flex items-center justify-center text-sm shrink-0 transition"
+              title="הקרא פסקה זו">
+              🔊
+            </button>
+            <p class="flex-1">${highlighted}</p>
+          </div>
+        `;
+      }).join("");
+
+      const markBtn = document.getElementById("mark-story-btn");
+      if (appState.completedStories[story.id]) {
+        markBtn.textContent = "✅ סיפור זה הושלם!";
+        markBtn.className = "px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-sm";
+      } else {
+        markBtn.textContent = "✅ סיימתי לקרוא סיפור זה (+20 XP)";
+        markBtn.className = "px-4 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-sm transition";
+      }
+    }
+
+    function selectStory(idx) {
+      stopSpeech();
+      hideWordTooltip();
+      currentStoryIdx = idx;
+      renderStage3();
+    }
+
+    function playFullStory() {
+      const unit = getCurrentUnit();
+      const story = unit.stories[currentStoryIdx];
+      speakText(story.paragraphs.join(" "), 0.9);
+    }
+
+    function showWordTooltip(event, wordId) {
+      event.stopPropagation();
+      const unit = getCurrentUnit();
+      const wordObj = unit.vocab.find(w => w.id === wordId);
+      if (!wordObj) return;
+
+      document.querySelectorAll(".vocab-highlight").forEach(el => el.classList.remove("active-word"));
+      event.target.classList.add("active-word");
+
+      const tt = document.getElementById("word-tooltip");
+      document.getElementById("tt-word").textContent = wordObj.en;
+      document.getElementById("tt-hebrew").textContent = wordObj.he;
+      document.getElementById("tt-phonetic").textContent = wordObj.phonetic;
+
+      const speakBtn = document.getElementById("tt-speak-btn");
+      speakBtn.onclick = () => speakText(wordObj.en, 0.88);
+      speakText(wordObj.en, 0.88);
+
+      tt.classList.remove("hidden");
+
+      // Smart positioning inside viewport
+      const rect = event.target.getBoundingClientRect();
+      const ttWidth = 256;
+      let left = rect.left + (rect.width / 2) - (ttWidth / 2);
+      left = Math.max(12, Math.min(window.innerWidth - ttWidth - 12, left));
+
+      let top = rect.bottom + 10;
+      if (top + 180 > window.innerHeight) {
+        top = Math.max(12, rect.top - 185);
+      }
+
+      tt.style.left = `${left}px`;
+      tt.style.top = `${top}px`;
+    }
+
+    function hideWordTooltip() {
+      const tt = document.getElementById("word-tooltip");
+      if (tt) tt.classList.add("hidden");
+      document.querySelectorAll(".vocab-highlight").forEach(el => el.classList.remove("active-word"));
+    }
+
+    function markStoryRead() {
+      const unit = getCurrentUnit();
+      const story = unit.stories[currentStoryIdx];
+      if (!appState.completedStories[story.id]) {
+        appState.completedStories[story.id] = true;
+        addXP(20, "כל הכבוד על קריאת הסיפור!");
+        renderStage3();
+      }
+    }
+
+    // =========================================================================
+    // 9. STAGE 4: ASSESSMENT (MCQ + OPEN-ENDED QUESTIONS)
+    // =========================================================================
+    function renderStage4() {
+      const unit = getCurrentUnit();
+
+      // Render Part A: Multiple Choice
+      const mcqContainer = document.getElementById("mcq-container");
+      mcqContainer.innerHTML = unit.mcqs.map((q, qIdx) => {
+        const chosen = mcqAnswers[q.id];
+        const hasAnswered = chosen !== undefined;
+
+        return `
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div class="en-text font-extrabold text-slate-900 text-base sm:text-lg">
+                ${qIdx + 1}. ${q.question}
+              </div>
+              <button onclick="speakText('${q.question.replace(/'/g, "\\'")}', 0.92)"
+                class="w-9 h-9 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+                🔊
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+              ${q.options.map((opt, optIdx) => {
+                let btnStyle = "bg-slate-50 hover:bg-indigo-50 border-slate-200 text-slate-800";
+                if (hasAnswered) {
+                  if (optIdx === q.correctIndex) {
+                    btnStyle = "bg-emerald-100 border-emerald-500 text-emerald-950 font-extrabold";
+                  } else if (optIdx === chosen) {
+                    btnStyle = "bg-rose-100 border-rose-500 text-rose-950";
+                  } else {
+                    btnStyle = "bg-slate-50 border-slate-200 text-slate-400";
+                  }
+                }
+                return `
+                  <button onclick="answerMCQ('${q.id}', ${optIdx})"
+                    class="p-3.5 rounded-xl border-2 text-left en-text text-sm sm:text-base font-semibold transition ${btnStyle}">
+                    <span class="inline-block w-6 font-extrabold text-indigo-600">${String.fromCharCode(65 + optIdx)}.</span>
+                    ${opt}
+                  </button>
+                `;
+              }).join("")}
+            </div>
+
+            ${hasAnswered ? `
+              <div class="p-3 rounded-xl text-xs sm:text-sm font-bold ${
+                chosen === q.correctIndex
+                  ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                  : "bg-rose-50 text-rose-800 border border-rose-200"
+              }">
+                ${chosen === q.correctIndex ? "✅ תשובה נכונה! " : "❌ לא מדויק. "} ${q.explanation}
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+
+      // Render Part B: Open-Ended Questions
+      const openContainer = document.getElementById("open-questions-container");
+      openContainer.innerHTML = unit.openQuestions.map((oq, idx) => `
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-start justify-between gap-3">
+            <div class="en-text font-extrabold text-slate-900 text-base sm:text-lg">
+              ${idx + 1}. ${oq.question}
+            </div>
+            <button onclick="speakText('${oq.question.replace(/'/g, "\\'")}', 0.92)"
+              class="w-9 h-9 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-600 flex items-center justify-center shrink-0">
+              🔊
+            </button>
+          </div>
+
+          <textarea id="oq-input-${oq.id}" rows="2" placeholder="Write your answer in English here..."
+            class="w-full p-3.5 rounded-xl border-2 border-slate-200 focus:border-violet-500 focus:outline-none en-text text-base text-slate-800 bg-slate-50"></textarea>
+
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-slate-400">טיפ: התחל באות גדולה וסיים בנקודה (.)</span>
+            <button onclick="checkOpenQuestion('${oq.id}')"
+              class="px-5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm shadow transition">
+              🔍 בדיקה ומשוב
+            </button>
+          </div>
+
+          <!-- Feedback & Model Answer Box -->
+          <div id="oq-feedback-${oq.id}" class="hidden space-y-3 pt-3 border-t border-slate-100 animate-pop">
+            <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-extrabold text-indigo-800">🌟 תשובת מודל לדוגמה (Model Answer):</span>
+                <button onclick="speakText('${oq.modelAnswer.replace(/'/g, "\\'")}', 0.9)" class="text-xs font-bold text-indigo-600 hover:underline">🔊 הקרא מודל</button>
+              </div>
+              <p class="en-text font-bold text-slate-900 text-sm sm:text-base">${oq.modelAnswer}</p>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2">
+              <div class="text-xs font-extrabold text-slate-700">📋 רשימת בדיקה עצמית:</div>
+              <div id="oq-checks-${oq.id}" class="space-y-1.5 text-xs sm:text-sm"></div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function answerMCQ(qId, optIdx) {
+      if (mcqAnswers[qId] !== undefined) return;
+      const unit = getCurrentUnit();
+      const q = unit.mcqs.find(item => item.id === qId);
+      mcqAnswers[qId] = optIdx;
+
+      if (optIdx === q.correctIndex) {
+        incrementStreak();
+        addXP(10, "תשובה נכונה!");
+      } else {
+        resetStreak();
+      }
+      renderStage4();
+    }
+
+    function checkOpenQuestion(oqId) {
+      const unit = getCurrentUnit();
+      const oq = unit.openQuestions.find(item => item.id === oqId);
+      const inputEl = document.getElementById(`oq-input-${oqId}`);
+      const text = inputEl.value.trim();
+
+      if (!text) {
+        showToast("כתוב משפט קצר באנגלית לפני לחיצה על בדיקה ✍️", "warning");
+        return;
+      }
+
+      const startsWithCapital = /^[A-Z]/.test(text);
+      const endsWithPunctuation = /[.!?]$/.test(text);
+      const lowerText = text.toLowerCase();
+      const usedKeyword = oq.keywords.some(kw => lowerText.includes(kw.toLowerCase()));
+      const hasEnoughWords = text.split(/\s+/).length >= 3;
+
+      const checksHtml = `
+        <div class="flex items-center gap-2 font-semibold ${usedKeyword ? "text-emerald-700" : "text-amber-700"}">
+          <span>${usedKeyword ? "✅" : "⚠️"}</span>
+          <span>האם השתמשת במילת מפתח רלוונטית מהיחידה / הסיפור? (${oq.keywords.slice(0, 3).join(", ")})</span>
+        </div>
+        <div class="flex items-center gap-2 font-semibold ${startsWithCapital ? "text-emerald-700" : "text-rose-700"}">
+          <span>${startsWithCapital ? "✅" : "❌"}</span>
+          <span>האם התחלת את המשפט באות גדולה (Capital Letter)?</span>
+        </div>
+        <div class="flex items-center gap-2 font-semibold ${endsWithPunctuation ? "text-emerald-700" : "text-rose-700"}">
+          <span>${endsWithPunctuation ? "✅" : "❌"}</span>
+          <span>האם סיימת את המשפט בנקודה או סימן פיסוק מתאים?</span>
+        </div>
+        <label class="flex items-center gap-2 font-semibold text-slate-700 pt-1 cursor-pointer">
+          <input type="checkbox" checked class="w-4 h-4 accent-indigo-600 rounded">
+          <span>בדקתי שהמשפט שלי עונה בצורה ברורה על השאלה שנשאלה.</span>
+        </label>
+      `;
+
+      document.getElementById(`oq-checks-${oqId}`).innerHTML = checksHtml;
+      document.getElementById(`oq-feedback-${oqId}`).classList.remove("hidden");
+
+      if (!appState.completedStages[`${unit.id}_s4`]) {
+        appState.completedStages[`${unit.id}_s4`] = true;
+        addXP(15, "כל הכבוד על תרגול הכתיבה!");
+      }
+      saveState();
+    }
+
+    function celebrateUnitCompletion() {
+      const unit = getCurrentUnit();
+      const key = `${unit.id}_bonus`;
+      if (!appState.completedStages[key]) {
+        appState.completedStages[key] = true;
+        addXP(50, "🏆 מדהים! קיבלת בונוס סיום יחידה!");
+      } else {
+        showToast("כבר אספת את בונוס הסיום ליחידה זו! עבור ליחידה הבאה למעלה 🎉", "info");
+      }
+      saveState();
+    }
+
+    // =========================================================================
+    // 10. CUSTOM WORDS MODAL
+    // =========================================================================
+    function openCustomWordsModal() {
+      document.getElementById("custom-words-modal").classList.remove("hidden");
+    }
+
+    function closeCustomWordsModal() {
+      document.getElementById("custom-words-modal").classList.add("hidden");
+    }
+
+    function saveCustomWord() {
+      const en = document.getElementById("cw-en").value.trim();
+      const he = document.getElementById("cw-he").value.trim();
+      const ph = document.getElementById("cw-ph").value.trim() || en;
+      const ex = document.getElementById("cw-ex").value.trim() || `I learned the word ${en} today.`;
+
+      if (!en || !he) {
+        showToast("יש למלא לפחות מילה באנגלית ותרגום לעברית", "warning");
+        return;
+      }
+
+      const unitId = appState.currentUnitId;
+      if (!appState.customWords[unitId]) {
+        appState.customWords[unitId] = [];
+      }
+
+      appState.customWords[unitId].push({
+        id: `custom_${Date.now()}`,
+        en,
+        pos: "word",
+        phonetic: ph,
+        he,
+        example: ex
+      });
+
+      saveState();
+      document.getElementById("cw-en").value = "";
+      document.getElementById("cw-he").value = "";
+      document.getElementById("cw-ph").value = "";
+      document.getElementById("cw-ex").value = "";
+      closeCustomWordsModal();
+
+      showToast(`המילה "${en}" נוספה בהצלחה ליחידה!`, "success");
+      renderStage1();
+      renderStage3();
+    }
+
+    // =========================================================================
+    // 11. INITIALIZATION
+    // =========================================================================
+    document.addEventListener("click", (e) => {
+      const tt = document.getElementById("word-tooltip");
+      if (tt && !tt.classList.contains("hidden") && !tt.contains(e.target) && !e.target.classList.contains("vocab-highlight")) {
+        hideWordTooltip();
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+      }
+      renderUnitSelector();
+      updateHeaderStats();
+      switchStage(appState.currentStage || 1);
+    });
+  </script>
+</body>
+</html>
